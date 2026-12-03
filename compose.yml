@@ -1,0 +1,44 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agenda
+      POSTGRES_USER: agenda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agenda_demo_local}
+    volumes:
+      - agenda_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agenda -d agenda"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://agenda:${POSTGRES_PASSWORD:-agenda_demo_local}@database:5432/agenda
+      DEMO_MODE: ${DEMO_MODE:-1}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      ADMIN_TOKENS: ${ADMIN_TOKENS:-}
+      PROVISIONING_TOKEN: ${PROVISIONING_TOKEN:-}
+      STRIPE_LIVE: ${STRIPE_LIVE:-0}
+      STRIPE_CONNECT_ACCOUNTS: ${STRIPE_CONNECT_ACCOUNTS:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_ID: ${STRIPE_PRICE_ID:-}
+      EMAIL_WEBHOOK_URL: ${EMAIL_WEBHOOK_URL:-}
+      WHATSAPP_WEBHOOK_URL: ${WHATSAPP_WEBHOOK_URL:-}
+      NOTIFICATION_WEBHOOK_TOKEN: ${NOTIFICATION_WEBHOOK_TOKEN:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_GRAPH_VERSION: ${WHATSAPP_GRAPH_VERSION:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_TEMPLATE: ${WHATSAPP_TEMPLATE:-}
+      WHATSAPP_LANGUAGE: ${WHATSAPP_LANGUAGE:-es}
+    ports:
+      - "127.0.0.1:${AGENDA_PORT:-3000}:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+volumes:
+  agenda_data:
